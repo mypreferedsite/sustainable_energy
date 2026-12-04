@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy from power and time – Energy formula tool</title>
+<script src="my-settings.js"></script>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script>
+/* If the local katex folder is missing, fall back to the CDN copy. */
+window.loadKatexCDN=function(){
+ if(window.__cdn) return; window.__cdn=1;
+ var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css'; document.head.appendChild(l);
+ var s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js'; s.onload=function(){window.renderTeX&&renderTeX();}; document.head.appendChild(s);
+};
+</script>
+<script defer src="katex/katex.min.js" onload="window.renderTeX&&renderTeX()" onerror="loadKatexCDN()"></script>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--ink:#16202b;--muted:#5b6876;--line:#dde2e8;--accent:#1f6feb;--accent-ink:#fff;--curve:#1f6feb;--mark:#d9480f;--grid:#e6eaef;--soft:#eef3fb}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1319;--surface:#161d25;--ink:#e6ebf1;--muted:#9aa7b5;--line:#28313b;--accent:#5aa2ff;--accent-ink:#0b1117;--curve:#6db1ff;--mark:#ff9f6b;--grid:#232c36;--soft:#1b2430}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}
+header{margin-bottom:16px}
+.back{font-size:14px;text-decoration:none}
+.chip{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:13px}
+h1{font-size:28px;line-height:1.2;margin:10px 0 0}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+#tex{font-size:1.35em;overflow-x:auto;text-align:center;padding:6px 0}
+#tex code{font-size:.8em}
+.cols{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td.sym{white-space:nowrap}
+td.sym code{font-size:12px}
+.tool{display:grid;grid-template-columns:320px 1fr;gap:20px}
+.result{background:var(--soft);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.res-label{font-size:13px;color:var(--muted)}
+.res-val{font-size:30px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;word-break:break-all}
+.res-unit{font-size:14px;color:var(--muted)}
+.row{margin-bottom:12px}
+.row label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.row label span.u{color:var(--muted);font-size:13px}
+.row .ctl{display:flex;gap:8px;align-items:center}
+.row input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+.row input[type=number]{width:96px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+button,select{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.tab[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar .sp{flex:1}
+.bar label{font-size:13px;color:var(--muted)}
+canvas{display:block;width:100%;height:470px;border:1px solid var(--line);border-radius:10px;touch-action:none;cursor:grab;background:var(--surface)}
+canvas:active{cursor:grabbing}
+.hint{font-size:13px;color:var(--muted);margin:8px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#printonly{display:none}
+footer{font-size:13px;color:var(--muted);margin-top:8px}
+sub{font-size:.75em}
+.settings{display:flex;gap:12px;flex-wrap:wrap;align-items:center;float:right;font-size:13px;color:var(--muted)}
+.settings select{padding:4px 8px;font-size:13px}
+header::after{content:"";display:block;clear:both}
+.row.ignored{opacity:.4}
+.extra{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.extra summary{cursor:pointer;font-weight:600;font-size:14px}
+.extra textarea{width:100%;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:8px}
+.warn{color:var(--mark)!important}
+.btn{font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:inline-block}
+.btn:hover{border-color:var(--accent)}
+button[hidden],details[hidden]{display:none}
+.actions.small button{font-size:13px;padding:4px 10px}
+@media (max-width:860px){.cols,.tool{grid-template-columns:1fr}canvas{height:360px}.settings{float:none;margin-top:8px}}
+@media print{
+ :root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#bbb;--grid:#ddd;--soft:#f1f1f1;--accent:#1f6feb}
+ body{background:#fff;font-size:12pt}
+ .noprint,.back,.chip{display:none!important}
+ .wrap{padding:0;max-width:none}
+ .card{border:1px solid #ccc;break-inside:avoid}
+ .tool{display:block}
+ #sliders,#toolbar,.hint,.actions,.bar{display:none!important}
+ canvas{display:block;width:100%!important;height:auto!important;border:none}
+ #printonly{display:block}
+ .result{border:1px solid #ccc}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="settings noprint">
+  <label>Units <select id="selsys"><option value="si">SI (metric)</option><option value="us">US customary</option></select></label>
+  <label>Currency <select id="selcur"></select></label>
+ </div>
+ <a class="back noprint" href="index.html">&larr; All formulas</a><span class="chip" id="section"></span>
+ <h1 id="title"></h1>
+</header>
+
+<section class="card" aria-label="Formula">
+ <div id="tex"></div>
+</section>
+
+<section class="card cols" aria-label="Explanation">
+ <div>
+  <h2>What it does</h2>
+  <p id="explain"></p>
+  <h3>Good to know</h3>
+  <p id="notes"></p>
+ </div>
+ <div>
+  <h2>Variables</h2>
+  <table><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody id="vars"></tbody></table>
+ </div>
+</section>
+
+<section class="card" aria-label="Interactive plot">
+ <h2>Try it: sliders and plot</h2>
+ <div class="tool">
+  <div>
+   <div class="result" aria-live="polite"><div class="res-label" id="reslabel"></div><div class="res-val" id="resval"></div><div class="res-unit" id="resunit"></div></div>
+   <div id="sliders"></div>
+   <div class="actions small noprint">
+    <button id="resetvals" type="button">Reset values</button>
+    <button id="savedef" type="button" title="Remember these values as your typical values for this formula">Save as my defaults</button>
+    <button id="cleardef" type="button" hidden>Clear my defaults</button>
+    <button id="copyline" type="button" title="Copies a line you can paste into my-settings.js">Copy settings line</button>
+   </div>
+   <p class="hint noprint" id="msg" aria-live="polite"></p>
+   <details class="extra noprint" id="extra" hidden>
+    <summary id="exTitle"></summary>
+    <p class="hint" id="exHelp"></p>
+    <label class="chk"><input type="checkbox" id="exUse"> <span id="exUseLbl"></span></label>
+    <textarea id="exTxt" rows="9" spellcheck="false" aria-label="Your own data"></textarea>
+    <div class="actions small"><button type="button" id="exGen"></button><label class="btn">Open CSV file<input type="file" id="exFile" accept=".csv,.txt,text/plain" hidden></label></div>
+    <p class="hint" id="exInfo"></p>
+   </details>
+  </div>
+  <div>
+   <div class="bar noprint" id="toolbar">
+    <button class="tab" id="tab2d" type="button" aria-pressed="true">2D curve</button>
+    <button class="tab" id="tab3d" type="button" aria-pressed="false">3D surface</button>
+    <span class="sp"></span>
+    <label>Horizontal axis <select id="selx"></select></label>
+    <label id="lblY" hidden>Second axis <select id="sely"></select></label>
+   </div>
+   <canvas id="cv" role="img" aria-label="Plot of the formula"></canvas>
+   <p class="hint" id="hint"></p>
+   <div class="actions noprint">
+    <button id="zin" type="button">Zoom +</button>
+    <button id="zout" type="button">Zoom &minus;</button>
+    <button id="rview" type="button">Reset view</button>
+    <span style="flex:1"></span>
+    <button id="png" type="button">Save PNG</button>
+    <button id="csv" type="button">Save CSV</button>
+    <button id="print" class="primary" type="button">Print / Save PDF</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="card" id="printonly" aria-label="Inputs and result">
+ <h2>Inputs and result</h2>
+ <p id="printdate"></p>
+ <table><thead><tr><th>Input</th><th>Value</th><th>Unit</th></tr></thead><tbody id="printrows"></tbody></table>
+</section>
+
+<footer class="noprint">Works offline as long as the <code>katex</code> folder stays next to the pages. Typical values are indicative; check them against your project data. Your unit and currency choice, saved defaults and own data are kept in this browser; to share defaults, edit <code>my-settings.js</code>. To save as PDF, click &ldquo;Print / Save PDF&rdquo; and choose &ldquo;Save as PDF&rdquo; as the destination.</footer>
+</div>
+
+<script>
+/*HELPERS*/
+function annuity(r,N){return r===0?N:(1-Math.pow(1+r,-N))/r;}
+function gammaFn(z){
+ if(z<0.5) return Math.PI/(Math.sin(Math.PI*z)*gammaFn(1-z));
+ z-=1; const g=7;
+ const c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+ let x=c[0]; for(let i=1;i<g+2;i++) x+=c[i]/(z+i);
+ const t=z+g+0.5; return Math.sqrt(2*Math.PI)*Math.pow(t,z+0.5)*Math.exp(-t)*x;
+}
+function curvePower(c,v){
+ if(v<c[0][0]||v>c[c.length-1][0]) return 0;
+ let lo=0,hi=c.length-1; while(hi-lo>1){const m=(lo+hi)>>1; if(c[m][0]<=v) lo=m; else hi=m;}
+ const a=c[lo], b=c[hi]; return b[0]===a[0]?b[1]:a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0]);
+}
+function windEnergy(p){
+ const dv=0.05; let s=0, Pr=p.Prated;
+ if(p._curve){Pr=0; p._curve.forEach(function(r){if(r[1]>Pr)Pr=r[1];});}
+ for(let v=dv/2; v<45; v+=dv){
+  let P=0;
+  if(p._curve) P=curvePower(p._curve,v);
+  else if(v>=p.vin&&v<p.vrated) P=p.Prated*(Math.pow(v,3)-Math.pow(p.vin,3))/(Math.pow(p.vrated,3)-Math.pow(p.vin,3));
+  else if(v>=p.vrated&&v<=p.vout) P=p.Prated;
+  const f=p.k/p.c*Math.pow(v/p.c,p.k-1)*Math.exp(-Math.pow(v/p.c,p.k));
+  s+=P*f*dv;
+ }
+ return {aep:8760*s/1000, cf:Pr>0?s/Pr*100:NaN};
+}
+function irr(I0,CF,N){
+ if(!(CF*N>0)) return NaN;
+ const f=r=>-I0+CF*annuity(r,N);
+ let lo=-0.99, hi=10;
+ if(f(lo)<0) return NaN;
+ if(f(hi)>0) return hi*100;
+ for(let i=0;i<200;i++){const m=(lo+hi)/2; if(f(m)>0) lo=m; else hi=m;}
+ return (lo+hi)/2*100;
+}
+function irrSeries(I0,c){
+ const f=function(r){let s=-I0; for(let t=0;t<c.length;t++) s+=c[t]/Math.pow(1+r,t+1); return s;};
+ let lo=-0.99, hi=10, flo=f(lo), fhi=f(hi);
+ if(flo>0&&fhi>0) return hi*100;
+ if(flo<0&&fhi<0) return NaN;
+ for(let i=0;i<200;i++){const m=(lo+hi)/2, fm=f(m); if(fm*flo>0){lo=m;flo=fm;} else hi=m;}
+ return (lo+hi)/2*100;
+}
+/*ENDHELPERS*/
+
+const SPEC={"id": "gen-energy", "section": "General", "title": "Energy from power and time", "latex": "E = P \\cdot t", "explain": "Energy is power multiplied by the time it is delivered. Mixing up kW (power) and kWh (energy) is the most common unit mistake.", "notes": "1 kWh = 3.6 MJ. A 1 kW load running for 1 hour uses 1 kWh.", "vars": [["E", "Energy", "kWh"], ["P", "Average power", "kW"], ["t", "Duration", "h"]], "params": [{"k": "P", "label": "Power P", "unit": "kW", "min": 0, "max": 1000, "step": 1, "def": 100}, {"k": "t", "label": "Duration t", "unit": "h", "min": 0, "max": 8760, "step": 1, "def": 24}], "out": {"label": "Energy", "unit": "kWh", "digits": 1}, "extra": null};
+const FN=function(p){return p.P*p.t;};
+
+(function(){
+const $=s=>document.querySelector(s);
+const params=SPEC.params, out=SPEC.out, EX=SPEC.extra||null;
+const MY=window.MY_SETTINGS||{};
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+const settings={system:MY.system==='us'?'us':'si',cur:MY.currency||'$'};
+try{const s=JSON.parse(lsGet('eft:settings')||'null'); if(s){if(s.system==='us'||s.system==='si') settings.system=s.system; if(s.cur) settings.cur=String(s.cur);}}catch(e){}
+const curTxt=s=>String(s).split('$').join(settings.cur);
+const factory={}; params.forEach(p=>factory[p.k]=p.def);
+function userDefaults(){
+ const d=Object.assign({},factory);
+ const apply=o=>{if(o&&typeof o==='object') params.forEach(p=>{const v=o[p.k]; if(v!==null&&v!==''&&v!==undefined&&Number.isFinite(+v)) d[p.k]=+v;});};
+ apply(MY.defaults&&MY.defaults[SPEC.id]);
+ try{apply(JSON.parse(lsGet('eft:def:'+SPEC.id)||'null'));}catch(e){}
+ return d;
+}
+const vals=userDefaults();
+let exActive=false, exData=null, exValid=false;
+/* display units: all maths stays in SI, only what you see and type is converted */
+const US_UNITS={'m/s':{u:'mph',k:2.2369363},'m':{u:'ft',k:3.2808399},'m²':{u:'ft²',k:10.76391},'°C':{u:'°F',k:1.8,b:32},'kg/m³':{u:'lb/ft³',k:0.062427961},'%/°C':{u:'%/°F',k:5/9},'kg/kWh':{u:'lb/kWh',k:2.2046226},'t CO₂/yr':{u:'short tons CO₂/yr',k:1.1023113},'m³/s':{u:'ft³/s',k:35.314667},'kg/day':{u:'lb/day',k:2.2046226}};
+function mkConv(unit){
+ const e=settings.system==='us'?US_UNITS[unit]:null;
+ if(!e) return {u:curTxt(unit),k:1,f:x=>x,inv:x=>x};
+ const k=e.k,b=e.b||0; return {u:e.u,k:k,f:x=>x*k+b,inv:y=>(y-b)/k};
+}
+const convs={}; let oconv=null;
+function buildConvs(){params.forEach(p=>convs[p.k]=mkConv(p.unit)); oconv=mkConv(out.unit);}
+buildConvs();
+function niceStepVal(x){const p10=Math.pow(10,Math.floor(Math.log10(x))), f=x/p10; return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p10;}
+const showNum=v=>String(+Number(v).toPrecision(6));
+let mode='2d', xk=params[0].k, yk=(params[1]||params[0]).k;
+let view=null, autoFit=true, rot={yaw:-0.6,pitch:0.55}, zoom3=1, hover=null, lightPalette=false;
+const cv=$('#cv'), ctx=cv.getContext('2d'); let W=0,H=0;
+
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const rich=s=>esc(s).replace(/_([A-Za-z0-9,]+)/g,'<sub>$1</sub>');
+const plain=s=>String(s).replace(/_/g,'');
+const P_=k=>params.find(p=>p.k===k);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+
+/* ---------- number formatting ---------- */
+function fmt(v,d){
+ if(!Number.isFinite(v)) return 'undefined';
+ const a=Math.abs(v);
+ if(a!==0&&(a>=1e7||a<1e-3)) return v.toExponential(3);
+ return v.toLocaleString('en-US',{maximumFractionDigits:d==null?2:d,minimumFractionDigits:0});
+}
+function niceTicks(min,max,n){
+ const raw=(max-min)/n; if(!(raw>0)) return {ticks:[min],step:1};
+ const p10=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/p10;
+ const step=(f<=1?1:f<=2?2:f<=5?5:10)*p10;
+ const ticks=[]; for(let t=Math.ceil(min/step-1e-9)*step;t<=max+step*1e-9;t+=step) ticks.push(Math.abs(t)<step*1e-9?0:t);
+ return {ticks,step};
+}
+function fmtTick(v,step){
+ if(Math.abs(v)>=1e7) return v.toExponential(1);
+ const dec=clamp(-Math.floor(Math.log10(step)+1e-9),0,8);
+ return v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+function evalAt(over){
+ const q=Object.assign({},vals,over);
+ if(exActive&&exData){ if(EX.type==='curve') q._curve=exData; else q._cf=exData; }
+ try{const v=FN(q); return Number.isFinite(v)?v:NaN;}catch(e){return NaN;}
+}
+
+/* ---------- static content ---------- */
+$('#title').textContent=SPEC.title;
+$('#section').textContent=SPEC.section;
+$('#explain').textContent=SPEC.explain;
+$('#notes').textContent=SPEC.notes;
+function renderVars(){
+ $('#vars').innerHTML=SPEC.vars.map(v=>'<tr><td class="sym"><span data-tex="'+esc(v[0]).replace(/"/g,'&quot;')+'"><code>'+esc(v[0])+'</code></span></td><td>'+esc(v[1])+'</td><td>'+esc(mkConv(v[2]).u)+'</td></tr>').join('');
+ if(window.katex) renderTeX();
+}
+$('#tex').innerHTML='<code></code>'; $('#tex').firstChild.textContent=SPEC.latex;
+window.renderTeX=function(){
+ if(!window.katex) return;
+ try{katex.render(SPEC.latex,$('#tex'),{displayMode:true,throwOnError:false});}catch(e){}
+ document.querySelectorAll('[data-tex]').forEach(el=>{try{katex.render(el.dataset.tex,el,{throwOnError:false});}catch(e){}});
+};
+if(window.katex) renderTeX();
+$('#reslabel').textContent=out.label;
+
+/* ---------- sliders ---------- */
+const sl=$('#sliders');
+function refreshIgnored(){
+ const ig=(EX&&exActive&&EX.ignores)||[];
+ sl.querySelectorAll('.row').forEach(row=>{const on=ig.indexOf(row.dataset.k)>=0; row.classList.toggle('ignored',on); row.querySelectorAll('input').forEach(i=>i.disabled=on);});
+}
+function buildSliders(){
+ sl.innerHTML='';
+ params.forEach(p=>{
+  const c=convs[p.k], dmin=c.f(p.min), dmax=c.f(p.max), dstep=c.k===1?p.step:niceStepVal(p.step*c.k);
+  const row=document.createElement('div'); row.className='row'; row.dataset.k=p.k;
+  row.innerHTML='<label for="n_'+p.k+'"><span>'+rich(p.label)+'</span><span class="u">'+esc(c.u)+'</span></label><div class="ctl"><input type="range" id="r_'+p.k+'" min="'+dmin+'" max="'+dmax+'" step="'+dstep+'"><input type="number" id="n_'+p.k+'" step="'+dstep+'"></div>';
+  sl.appendChild(row);
+  const r=row.querySelector('input[type=range]'), n=row.querySelector('input[type=number]');
+  r.value=c.f(vals[p.k]); n.value=showNum(c.f(vals[p.k]));
+  r.addEventListener('input',()=>{vals[p.k]=c.inv(+r.value); n.value=showNum(+r.value); update();});
+  n.addEventListener('input',()=>{const v=parseFloat(n.value); if(Number.isFinite(v)){vals[p.k]=c.inv(v); r.value=v; update();}});
+ });
+ refreshIgnored();
+}
+function msg(t){const m=$('#msg'); m.textContent=t; clearTimeout(msg.t); msg.t=setTimeout(()=>{m.textContent='';},7000);}
+function refreshDefBtn(){$('#cleardef').hidden=(lsGet('eft:def:'+SPEC.id)===null);}
+function setAllVals(d){params.forEach(p=>vals[p.k]=d[p.k]); buildSliders(); autoFit=true; fitView(false); update();}
+$('#resetvals').onclick=()=>{setAllVals(userDefaults()); msg('Values reset.');};
+$('#savedef').onclick=()=>{
+ const o={}; params.forEach(p=>o[p.k]=vals[p.k]);
+ const ok=lsSet('eft:def:'+SPEC.id,JSON.stringify(o));
+ msg(ok?'Saved as your defaults for this formula (in this browser).':'This browser does not allow saving here. Use "Copy settings line" and paste it into my-settings.js.');
+ refreshDefBtn();
+};
+$('#cleardef').onclick=()=>{lsDel('eft:def:'+SPEC.id); setAllVals(userDefaults()); msg('Your saved defaults were cleared.'); refreshDefBtn();};
+$('#copyline').onclick=()=>{
+ const line='"'+SPEC.id+'": { '+params.map(p=>p.k+': '+showNum(vals[p.k])).join(', ')+' },';
+ const fallback=()=>window.prompt('Copy this line into my-settings.js, inside "defaults":',line);
+ if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(line).then(()=>msg('Copied: '+line),fallback); else fallback();
+};
+const selsys=$('#selsys'), selcur=$('#selcur');
+['$','€','£'].concat(['$','€','£'].indexOf(settings.cur)<0?[settings.cur]:[]).forEach(c=>selcur.add(new Option(c,c)));
+selsys.value=settings.system; selcur.value=settings.cur;
+function applyUnits(){buildConvs(); buildSliders(); renderVars(); fillExText(); update();}
+selsys.onchange=()=>{settings.system=selsys.value; lsSet('eft:settings',JSON.stringify(settings)); applyUnits();};
+selcur.onchange=()=>{settings.cur=selcur.value; lsSet('eft:settings',JSON.stringify(settings)); applyUnits();};
+
+/* ---------- axis selectors ---------- */
+const selx=$('#selx'), sely=$('#sely');
+params.forEach(p=>{selx.add(new Option(plain(p.label),p.k)); sely.add(new Option(plain(p.label),p.k));});
+selx.value=xk; sely.value=yk;
+selx.onchange=()=>{xk=selx.value; if(yk===xk){yk=(params.find(p=>p.k!==xk)||{k:xk}).k; sely.value=yk;} resetView(); draw();};
+sely.onchange=()=>{yk=sely.value; if(yk===xk){xk=(params.find(p=>p.k!==yk)||{k:yk}).k; selx.value=xk;} resetView(); draw();};
+if(params.length<2){$('#tab3d').disabled=true; $('#tab3d').title='Needs at least two inputs';}
+function setMode(m){
+ mode=m; $('#tab2d').setAttribute('aria-pressed',m==='2d'); $('#tab3d').setAttribute('aria-pressed',m==='3d');
+ $('#lblY').hidden=(m!=='3d');
+ $('#hint').textContent=m==='2d'
+  ?'Scroll or pinch to zoom, drag to pan, hover to read values, double-click to reset. The orange dot is your current input.'
+  :'Drag to rotate, scroll or pinch to zoom, double-click to reset. The orange dot is your current input on the surface.';
+ draw();
+}
+$('#tab2d').onclick=()=>setMode('2d');
+$('#tab3d').onclick=()=>{if(params.length>1) setMode('3d');};
+
+/* ---------- view fitting ---------- */
+function fitView(resetX){
+ const s=P_(xk);
+ if(resetX||!view) view={x0:s.min,x1:s.max,y0:0,y1:1};
+ let lo=Infinity,hi=-Infinity; const N=300;
+ for(let i=0;i<=N;i++){const x=view.x0+(view.x1-view.x0)*i/N; const y=evalAt({[xk]:x}); if(Number.isFinite(y)){lo=Math.min(lo,y);hi=Math.max(hi,y);}}
+ if(!Number.isFinite(lo)){lo=0;hi=1;}
+ let zeroBase=false; if(lo>=0&&hi>0){lo=0;zeroBase=true;} if(hi<=0&&lo<0) hi=0;
+ const span=(hi-lo)||1;
+ view.y1=hi+span*0.08; view.y0=zeroBase?0:lo-span*0.08;
+}
+function resetView(){
+ if(mode==='2d'||true){autoFit=true; fitView(true);}
+ rot={yaw:-0.6,pitch:0.55}; zoom3=1;
+}
+
+/* ---------- canvas helpers ---------- */
+function setup(){
+ const r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+ cv.width=Math.max(1,Math.round(r.width*dpr)); cv.height=Math.max(1,Math.round(r.height*dpr));
+ ctx.setTransform(dpr,0,0,dpr,0,0); W=r.width; H=r.height;
+}
+function palette(){
+ if(lightPalette) return {bg:'#ffffff',ink:'#16202b',muted:'#4a5663',grid:'#e3e7ec',curve:'#1f6feb',mark:'#d9480f',mesh:'rgba(0,0,0,0.18)'};
+ const cs=getComputedStyle(document.documentElement), g=n=>cs.getPropertyValue(n).trim();
+ const dark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+ return {bg:g('--surface'),ink:g('--ink'),muted:g('--muted'),grid:g('--grid'),curve:g('--curve'),mark:g('--mark'),mesh:dark?'rgba(255,255,255,0.12)':'rgba(0,0,0,0.18)'};
+}
+function drawRich(text,x,y,align,size,halo){
+ size=size||13; const parts=text.split(/_([A-Za-z0-9,]+)/); const small=Math.round(size*0.75);
+ const w=parts.reduce((a,t,i)=>{ctx.font=(i%2?small:size)+'px system-ui,sans-serif';return a+ctx.measureText(t).width;},0);
+ let cx=align==='center'?x-w/2:align==='right'?x-w:x;
+ const fill=ctx.fillStyle;
+ parts.forEach((t,i)=>{
+  ctx.font=(i%2?small:size)+'px system-ui,sans-serif'; ctx.textAlign='left';
+  if(halo){ctx.lineJoin='round'; ctx.lineWidth=4; ctx.strokeStyle=halo; ctx.strokeText(t,cx,y+(i%2?size*0.28:0)); ctx.fillStyle=fill;}
+  ctx.fillText(t,cx,y+(i%2?size*0.28:0)); cx+=ctx.measureText(t).width;
+ });
+}
+function haloText(t,x,y,color,bg,font,align,base){
+ ctx.font=font; ctx.textAlign=align; ctx.textBaseline=base; ctx.lineJoin='round'; ctx.lineWidth=4; ctx.strokeStyle=bg; ctx.strokeText(t,x,y); ctx.fillStyle=color; ctx.fillText(t,x,y);
+}
+const axisLabel=p=>{const u=convs[p.k].u; return p.label+(u&&u!=='–'?' ['+u+']':'');};
+const outLabel=()=>out.label+(oconv.u&&oconv.u!=='–'?' ['+oconv.u+']':'');
+
+/* ---------- 2D ---------- */
+function draw2d(P){
+ const L=72,R=20,T=16,B=52,w=W-L-R,h=H-T-B;
+ ctx.fillStyle=P.bg; ctx.fillRect(0,0,W,H);
+ if(!view) fitView(true);
+ const {x0,x1,y0,y1}=view;
+ const xc=convs[xk], dx0=xc.f(x0), dx1=xc.f(x1), dy0=oconv.f(y0), dy1=oconv.f(y1);
+ const sx=xd=>L+(xd-dx0)/(dx1-dx0)*w, sy=yd=>T+h-(yd-dy0)/(dy1-dy0)*h;
+ const xt=niceTicks(dx0,dx1,Math.max(3,Math.floor(w/90))), yt=niceTicks(dy0,dy1,Math.max(3,Math.floor(h/55)));
+ ctx.lineWidth=1; ctx.strokeStyle=P.grid; ctx.fillStyle=P.muted; ctx.font='12px system-ui,sans-serif';
+ ctx.textAlign='center'; ctx.textBaseline='top';
+ xt.ticks.forEach(t=>{const X=Math.round(sx(t))+.5; ctx.beginPath(); ctx.moveTo(X,T); ctx.lineTo(X,T+h); ctx.stroke(); ctx.fillText(fmtTick(t,xt.step),X,T+h+6);});
+ ctx.textAlign='right'; ctx.textBaseline='middle';
+ yt.ticks.forEach(t=>{const Y=Math.round(sy(t))+.5; ctx.beginPath(); ctx.moveTo(L,Y); ctx.lineTo(L+w,Y); ctx.stroke(); ctx.fillText(fmtTick(t,yt.step),L-8,Y);});
+ ctx.strokeStyle=P.muted; ctx.strokeRect(L+.5,T+.5,w,h);
+ ctx.fillStyle=P.ink; ctx.textBaseline='alphabetic';
+ drawRich(axisLabel(P_(xk)),L+w/2,H-8,'center',13);
+ ctx.save(); ctx.translate(15,T+h/2); ctx.rotate(-Math.PI/2); drawRich(outLabel(),0,0,'center',13); ctx.restore();
+
+ ctx.save(); ctx.beginPath(); ctx.rect(L,T,w,h); ctx.clip();
+ ctx.strokeStyle=P.curve; ctx.lineWidth=2.5; ctx.lineJoin='round'; ctx.beginPath();
+ let pen=false; const N=Math.max(200,Math.round(w));
+ for(let i=0;i<=N;i++){
+  const x=x0+(x1-x0)*i/N, y=evalAt({[xk]:x});
+  if(!Number.isFinite(y)){pen=false;continue;}
+  const X=sx(xc.f(x)),Y=sy(oconv.f(y)); if(pen) ctx.lineTo(X,Y); else ctx.moveTo(X,Y); pen=true;
+ }
+ ctx.stroke();
+ const cx=vals[xk], cyv=evalAt({});
+ if(Number.isFinite(cyv)){
+  const mx=sx(xc.f(cx)), my=sy(oconv.f(cyv));
+  ctx.setLineDash([5,4]); ctx.lineWidth=1; ctx.strokeStyle=P.mark;
+  ctx.beginPath(); ctx.moveTo(mx,T+h); ctx.lineTo(mx,my); ctx.lineTo(L,my); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle=P.mark; ctx.strokeStyle=P.bg; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(mx,my,6,0,7); ctx.fill(); ctx.stroke();
+ }
+ ctx.restore();
+ if(Number.isFinite(cyv)&&cx>=x0&&cx<=x1&&cyv>=y0&&cyv<=y1){
+  const mx=sx(xc.f(cx)), my=sy(oconv.f(cyv));
+  const lab=fmt(oconv.f(cyv),out.digits), right=mx>L+w-90, tx=right?mx-12:mx+12;
+  haloText(lab,tx,Math.max(T+16,my-12),P.mark,P.bg,'bold 13px system-ui,sans-serif',right?'right':'left','bottom');
+ }
+ if(hover&&hover.x>=L&&hover.x<=L+w&&hover.y>=T&&hover.y<=T+h){
+  const x=x0+(hover.x-L)/w*(x1-x0), y=evalAt({[xk]:x});
+  ctx.strokeStyle=P.muted; ctx.lineWidth=1; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(hover.x,T); ctx.lineTo(hover.x,T+h); ctx.stroke(); ctx.setLineDash([]);
+  if(Number.isFinite(y)){
+   ctx.fillStyle=P.curve; ctx.beginPath(); ctx.arc(hover.x,sy(oconv.f(y)),4,0,7); ctx.fill();
+   const t1=plain(P_(xk).label.split(' ')[0])+' = '+fmt(xc.f(x),4), t2=fmt(oconv.f(y),Math.max(out.digits,3));
+   ctx.font='12px system-ui,sans-serif'; const tw=Math.max(ctx.measureText(t1).width,ctx.measureText(t2+' '+oconv.u).width)+16;
+   let bx=hover.x+12, by=hover.y-46; if(bx+tw>W-4) bx=hover.x-12-tw; if(by<T) by=hover.y+14;
+   ctx.fillStyle=P.bg; ctx.strokeStyle=P.muted; ctx.beginPath(); ctx.rect(bx,by,tw,40); ctx.fill(); ctx.stroke();
+   ctx.fillStyle=P.ink; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(t1,bx+8,by+12); ctx.font='bold 12px system-ui,sans-serif'; ctx.fillText(t2+' '+oconv.u,bx+8,by+28);
+  }
+ }
+}
+
+/* ---------- 3D ---------- */
+const STOPS=[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]];
+function ramp(t){
+ t=clamp(t,0,1)*(STOPS.length-1); const i=Math.min(STOPS.length-2,Math.floor(t)), f=t-i, a=STOPS[i], b=STOPS[i+1];
+ return 'rgb('+Math.round(a[0]+(b[0]-a[0])*f)+','+Math.round(a[1]+(b[1]-a[1])*f)+','+Math.round(a[2]+(b[2]-a[2])*f)+')';
+}
+function draw3d(P){
+ ctx.fillStyle=P.bg; ctx.fillRect(0,0,W,H);
+ const px=P_(xk), py=P_(yk), n=32, cxk=convs[xk], cyk=convs[yk];
+ const zs=[]; let zmin=Infinity,zmax=-Infinity;
+ for(let i=0;i<=n;i++){zs.push([]);for(let j=0;j<=n;j++){
+  const z=evalAt({[xk]:px.min+(px.max-px.min)*i/n,[yk]:py.min+(py.max-py.min)*j/n});
+  zs[i].push(z); if(Number.isFinite(z)){zmin=Math.min(zmin,z);zmax=Math.max(zmax,z);}
+ }}
+ if(!Number.isFinite(zmin)){zmin=0;zmax=1;} const zspan=(zmax-zmin)||1;
+ const cyaw=Math.cos(rot.yaw),syaw=Math.sin(rot.yaw),cp=Math.cos(rot.pitch),sp=Math.sin(rot.pitch);
+ /* fixed scale from the box's bounding sphere, so the box never leaves the canvas while rotating */
+ const availW=Math.max(120,W-170), availH=Math.max(120,H-110);
+ const base=Math.min(availW,availH)/2/1.79*zoom3, ox=50+availW/2, oy=36+availH/2;
+ const proj=(X,Y,Z)=>{Z*=0.8; const x1=X*cyaw-Y*syaw, y1=X*syaw+Y*cyaw; const d=-y1*cp+Z*sp, s=1/(1-0.06*d); return [ox+x1*s*base, oy-(y1*sp+Z*cp)*s*base, d];};
+ const gx=i=>i/n*2-1, gz=z=>(z-zmin)/zspan*2-1;
+ // box
+ ctx.lineWidth=1; ctx.strokeStyle=P.grid;
+ const C=[[-1,-1],[1,-1],[1,1],[-1,1]];
+ ctx.fillStyle=P.grid; ctx.globalAlpha=.35; ctx.beginPath(); C.forEach((c,i)=>{const q=proj(c[0],c[1],-1); i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+ ctx.strokeStyle=P.muted; ctx.globalAlpha=.6;
+ [-1,1].forEach(Z=>{ctx.beginPath(); C.forEach((c,i)=>{const q=proj(c[0],c[1],Z); i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);}); ctx.closePath(); ctx.stroke();});
+ C.forEach(c=>{const a=proj(c[0],c[1],-1),b=proj(c[0],c[1],1); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();});
+ ctx.globalAlpha=1;
+ // surface
+ const quads=[];
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+  const zz=[zs[i][j],zs[i+1][j],zs[i+1][j+1],zs[i][j+1]]; if(zz.some(z=>!Number.isFinite(z))) continue;
+  const pts=[[gx(i),gx(j),gz(zz[0])],[gx(i+1),gx(j),gz(zz[1])],[gx(i+1),gx(j+1),gz(zz[2])],[gx(i),gx(j+1),gz(zz[3])]].map(a=>proj(a[0],a[1],a[2]));
+  quads.push({pts,d:(pts[0][2]+pts[1][2]+pts[2][2]+pts[3][2])/4,t:((zz[0]+zz[1]+zz[2]+zz[3])/4-zmin)/zspan});
+ }
+ quads.sort((a,b)=>a.d-b.d);
+ ctx.lineWidth=.6; ctx.strokeStyle=P.mesh; ctx.lineJoin='round';
+ quads.forEach(q=>{ctx.fillStyle=ramp(q.t); ctx.beginPath(); q.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); ctx.fill(); ctx.stroke();});
+ // axis labels
+ const push=(q,dist)=>{const dx=q[0]-ox,dy=q[1]-oy,l=Math.hypot(dx,dy)||1; return [q[0]+dx/l*dist,q[1]+dy/l*dist];};
+ ctx.fillStyle=P.muted; ctx.textBaseline='middle';
+ const lab=(q,t,dist)=>{const o=push(q,dist); haloText(t,o[0],o[1],P.muted,P.bg,'12px system-ui,sans-serif','center','middle');};
+ const nm=(q,t,dist)=>{const o=push(q,dist); ctx.fillStyle=P.ink; ctx.textBaseline='middle'; drawRich(t,o[0],o[1],'center',13,P.bg);};
+ /* each axis gets its own label positions (in box coordinates) so corner labels never overlap */
+ lab(proj(-1,-1.2,-1),fmt(cxk.f(px.min),3),0); lab(proj(1,-1.2,-1),fmt(cxk.f(px.max),3),0); nm(proj(0,-1.5,-1),axisLabel(px),0);
+ lab(proj(1.2,-1,-1),fmt(cyk.f(py.min),3),0); lab(proj(1.2,1,-1),fmt(cyk.f(py.max),3),0); nm(proj(1.6,0,-1),axisLabel(py),0);
+ lab(proj(-1.12,-1.12,-1),fmt(oconv.f(zmin),3),0); lab(proj(-1.12,-1.12,1),fmt(oconv.f(zmax),3),0);
+ // current point
+ const zc=evalAt({});
+ if(Number.isFinite(zc)){
+  const X=(vals[xk]-px.min)/(px.max-px.min)*2-1, Y=(vals[yk]-py.min)/(py.max-py.min)*2-1, Z=clamp(gz(zc),-1.2,1.4);
+  if(Math.abs(X)<=1.001&&Math.abs(Y)<=1.001){
+   const a=proj(X,Y,-1), b=proj(X,Y,Z);
+   ctx.setLineDash([4,3]); ctx.strokeStyle=P.mark; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); ctx.setLineDash([]);
+   ctx.fillStyle=P.mark; ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(b[0],b[1],6.5,0,7); ctx.fill(); ctx.stroke();
+   haloText(fmt(oconv.f(zc),out.digits),b[0]+11,b[1]-11,P.mark,P.bg,'bold 13px system-ui,sans-serif','left','alphabetic');
+  }
+ }
+ // colour bar
+ const bx=W-34, by=H*0.2, bh=H*0.55;
+ for(let i=0;i<bh;i++){ctx.fillStyle=ramp(1-i/bh); ctx.fillRect(bx,by+i,12,1.5);}
+ ctx.strokeStyle=P.muted; ctx.lineWidth=1; ctx.strokeRect(bx+.5,by+.5,12,bh);
+ ctx.fillStyle=P.muted; ctx.font='11px system-ui,sans-serif'; ctx.textAlign='right'; ctx.textBaseline='middle';
+ ctx.fillText(fmt(oconv.f(zmax),3),bx-4,by+4); ctx.fillText(fmt(oconv.f(zmin),3),bx-4,by+bh-4);
+ ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillStyle=P.ink; ctx.fillText(oconv.u,bx+6,by-8);
+ ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillStyle=P.ink; ctx.font='bold 13px system-ui,sans-serif'; ctx.fillText(out.label,12,10);
+}
+
+function draw(){
+ setup(); const P=palette();
+ if(mode==='3d'&&params.length>1) draw3d(P); else draw2d(P);
+}
+
+/* ---------- result + print table ---------- */
+function update(){
+ const r=evalAt({});
+ $('#resval').textContent=Number.isFinite(r)?fmt(oconv.f(r),out.digits):'undefined (check inputs)';
+ $('#resunit').textContent=oconv.u;
+ if(autoFit&&mode==='2d') fitView(false);
+ draw(); fillPrint();
+}
+function exPrintNote(){
+ if(!(exActive&&exData)) return '';
+ return EX.type==='curve'
+  ?'Own power curve used ('+exData.length+' points). The rated power, cut-in, rated and cut-out inputs are ignored.'
+  :'Own yearly values used ('+exData[0].length+' years, entered in '+EX.cols.map(c=>curTxt(c.unit)).join(' and ')+'). The inputs they replace are ignored.';
+}
+function fillPrint(){
+ const r=evalAt({});
+ let rows=params.map(p=>{const c=convs[p.k]; return '<tr><td>'+rich(p.label)+'</td><td>'+esc(fmt(c.f(vals[p.k]),6))+'</td><td>'+esc(c.u)+'</td></tr>';}).join('');
+ if(exActive&&exData) rows+='<tr><td colspan="3"><i>'+esc(exPrintNote())+'</i></td></tr>';
+ rows+='<tr><th>'+esc(out.label)+'</th><th>'+esc(Number.isFinite(r)?fmt(oconv.f(r),out.digits):'undefined')+'</th><th>'+esc(oconv.u)+'</th></tr>';
+ $('#printrows').innerHTML=rows;
+ $('#printdate').textContent=SPEC.title+' – '+new Date().toLocaleString();
+}
+function preparePrint(){ lightPalette=true; draw(); fillPrint(); }   /* canvas is redrawn in light colours for paper */
+function afterPrint(){ lightPalette=false; draw(); }
+
+/* ---------- interaction ---------- */
+function zoomAt(px,py,f){
+ if(mode==='2d'&&view){
+  const L=72,R=20,T=16,B=52,w=W-L-R,h=H-T-B;
+  const fx=clamp((px-L)/w,0,1), fy=clamp((T+h-py)/h,0,1);
+  const xc=view.x0+fx*(view.x1-view.x0), yc=view.y0+fy*(view.y1-view.y0);
+  const nx0=xc+(view.x0-xc)*f, nx1=xc+(view.x1-xc)*f, ny0=yc+(view.y0-yc)*f, ny1=yc+(view.y1-yc)*f;
+  if(![nx0,nx1,ny0,ny1].every(Number.isFinite)||nx1-nx0<1e-9||ny1-ny0<1e-12) return;
+  view.x0=nx0;view.x1=nx1;view.y0=ny0;view.y1=ny1; autoFit=false;
+ } else zoom3=clamp(zoom3/f,0.4,4);
+ draw();
+}
+const ptrs=new Map(); let pinchD=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY}); hover=null; if(ptrs.size===2){const [a,b]=[...ptrs.values()]; pinchD=Math.hypot(a.x-b.x,a.y-b.y);}});
+cv.addEventListener('pointermove',e=>{
+ const prev=ptrs.get(e.pointerId), cur={x:e.offsetX,y:e.offsetY};
+ if(!prev){ if(mode==='2d'){hover=cur; draw();} return; }
+ const dx=cur.x-prev.x, dy=cur.y-prev.y; ptrs.set(e.pointerId,cur);
+ if(ptrs.size===2){
+  const [a,b]=[...ptrs.values()], d=Math.hypot(a.x-b.x,a.y-b.y);
+  if(pinchD&&d>0) zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinchD/d); pinchD=d; return;
+ }
+ if(mode==='2d'&&view){
+  const L=72,R=20,T=16,B=52,w=W-L-R,h=H-T-B;
+  const sx=(view.x1-view.x0)/w, sy=(view.y1-view.y0)/h;
+  view.x0-=dx*sx; view.x1-=dx*sx; view.y0+=dy*sy; view.y1+=dy*sy; autoFit=false;
+ } else { rot.yaw+=dx*0.008; rot.pitch=clamp(rot.pitch+dy*0.008,-1.4,1.5); }
+ draw();
+});
+const endPtr=e=>{ptrs.delete(e.pointerId); pinchD=null;};
+cv.addEventListener('pointerup',endPtr); cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('pointerleave',()=>{hover=null; if(ptrs.size===0) draw();});
+cv.addEventListener('wheel',e=>{e.preventDefault(); zoomAt(e.offsetX,e.offsetY,Math.exp(e.deltaY*0.0016));},{passive:false});
+cv.addEventListener('dblclick',()=>{resetView(); draw();});
+$('#zin').onclick=()=>zoomAt(W/2,H/2,0.8);
+$('#zout').onclick=()=>zoomAt(W/2,H/2,1.25);
+$('#rview').onclick=()=>{resetView(); draw();};
+
+/* ---------- own data: power curve or year-by-year values ---------- */
+const EXAMPLE_CURVE=[[3,20],[4,150],[5,310],[6,560],[7,900],[8,1300],[9,1660],[10,1890],[11,1980],[12,2000],[25,2000]];
+const rowsToText=rows=>rows.map(r=>r.map(showNum).join(', ')).join('\n');
+const exKey=()=>'eft:ex:'+EX.key;
+function parseEx(text){
+ const ncol=EX.type==='curve'?2:EX.cols.length, rows=[], lines=text.split(/\r?\n/);
+ for(let i=0;i<lines.length;i++){
+  const ln=lines[i].trim(); if(!ln) continue;
+  const nums=ln.split(/[\s,;]+/).filter(s=>s!=='').map(Number);
+  if(nums.some(x=>!Number.isFinite(x))){ if(rows.length===0) continue; return {err:'Line '+(i+1)+' is not numeric: "'+ln.slice(0,40)+'"'}; }
+  const row=(EX.type==='series'&&nums.length===ncol+1)?nums.slice(1):nums;
+  if(row.length!==ncol) return {err:'Line '+(i+1)+' needs '+ncol+' number'+(ncol>1?'s':'')+(EX.type==='series'?' (optionally after the year)':'')+'.'};
+  rows.push(row);
+ }
+ if(EX.type==='curve'){
+  if(rows.length<2) return {err:'Enter at least two points (wind speed, power).'};
+  if(rows.some(r=>r[0]<0||r[1]<0)) return {err:'Wind speeds and powers must not be negative.'};
+  rows.sort((a,b)=>a[0]-b[0]);
+  const pm=Math.max.apply(null,rows.map(r=>r[1]));
+  if(!(pm>0)) return {err:'All powers are zero.'};
+  return {data:rows,info:rows.length+' points from '+showNum(rows[0][0])+' to '+showNum(rows[rows.length-1][0])+' m/s, rated power '+showNum(pm)+' kW. Power is taken as 0 outside this range.'};
+ }
+ if(rows.length<1) return {err:'Enter at least one year.'};
+ const cols=EX.cols.map((c,j)=>rows.map(r=>r[j]));
+ return {data:cols,info:rows.length+' years. '+EX.cols.map((c,j)=>c.label+' total: '+fmt(cols[j].reduce((a,b)=>a+b,0),1)+' '+curTxt(c.unit)).join('; ')+'.'};
+}
+function fillExText(){
+ if(!EX) return;
+ $('#exTitle').textContent=curTxt(EX.title); $('#exHelp').textContent=curTxt(EX.help); $('#exUseLbl').textContent=EX.useLabel;
+ $('#exTxt').placeholder=curTxt(EX.placeholder);
+ if(exValid) $('#exInfo').textContent=parseEx($('#exTxt').value).info||'';
+}
+function processEx(doUpdate){
+ const txt=$('#exTxt').value, res=parseEx(txt), info=$('#exInfo'), use=$('#exUse').checked;
+ exValid=false; exData=null; info.classList.remove('warn');
+ if(!txt.trim()) info.textContent='No data entered yet.';
+ else if(res.err){info.textContent=res.err+(use?' Your data is not used until this is fixed.':''); info.classList.add('warn');}
+ else {exValid=true; exData=res.data; info.textContent=res.info;}
+ exActive=use&&exValid;
+ lsSet(exKey(),JSON.stringify({text:txt,use:use}));
+ refreshIgnored();
+ if(doUpdate!==false){autoFit=true; update();}
+}
+function buildExtra(){
+ if(!EX) return;
+ $('#extra').hidden=false;
+ $('#exGen').textContent=EX.type==='curve'?'Load example (2 MW class)':'Fill from the values above';
+ fillExText();
+ let saved=null; try{saved=JSON.parse(lsGet(exKey())||'null');}catch(e){}
+ let text='', use=false;
+ if(saved){text=saved.text||''; use=!!saved.use;}
+ else if(EX.type==='curve'&&Array.isArray(MY.powerCurve)) text=rowsToText(MY.powerCurve);
+ $('#exTxt').value=text; $('#exUse').checked=use;
+ $('#exUse').addEventListener('change',()=>processEx());
+ $('#exTxt').addEventListener('input',()=>processEx());
+ $('#exGen').addEventListener('click',()=>{
+  if(EX.type==='curve') $('#exTxt').value=rowsToText(EXAMPLE_CURVE);
+  else {
+   const cols=(new Function('p','return ('+EX.gen+')(p);'))(vals), lines=[];
+   for(let i=0;i<cols[0].length;i++) lines.push([i+1].concat(cols.map(c=>c[i])).map(showNum).join(', '));
+   $('#exTxt').value=lines.join('\n');
+  }
+  $('#exUse').checked=true; processEx(); msg(EX.type==='curve'?'Example curve loaded. Replace it with your own values.':'Filled with the constant values; edit any year, for example to add a replacement cost.');
+ });
+ $('#exFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return; const rd=new FileReader();
+  rd.onload=()=>{$('#exTxt').value=String(rd.result); $('#exUse').checked=true; processEx(); e.target.value='';};
+  rd.readAsText(f);
+ });
+ processEx(false);
+ if($('#exUse').checked&&exValid) $('#extra').open=true;
+}
+
+/* ---------- export ---------- */
+function download(name,blob){const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+$('#png').onclick=()=>{lightPalette=true; draw(); cv.toBlob(b=>{download(SPEC.id+'.png',b); lightPalette=false; draw();});};
+$('#csv').onclick=()=>{
+ const s=P_(xk), c=convs[xk]; let t=plain(axisLabel(s)).replace(/,/g,' ')+','+plain(outLabel()).replace(/,/g,' ')+'\n';
+ for(let i=0;i<=200;i++){const x=s.min+(s.max-s.min)*i/200; t+=c.f(x)+','+oconv.f(evalAt({[xk]:x}))+'\n';}
+ download(SPEC.id+'.csv',new Blob([t],{type:'text/csv'}));
+};
+$('#print').onclick=()=>{preparePrint(); window.print();};
+window.addEventListener('beforeprint',preparePrint);
+window.addEventListener('afterprint',afterPrint);
+window.addEventListener('resize',draw);
+if(window.ResizeObserver) new ResizeObserver(()=>draw()).observe(cv);
+
+renderVars(); buildSliders(); buildExtra(); refreshDefBtn();
+setMode('2d'); fitView(true); update();
+})();
+</script>
+</body>
+</html>
